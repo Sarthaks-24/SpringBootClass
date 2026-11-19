@@ -8,6 +8,7 @@ public class Developer {
     private Long id;
     private String name;
     private String email;
+    private String phoneNumber;
     private String bio;
     private String city;
     private List<String> skills;
@@ -21,9 +22,10 @@ public class Developer {
         createdAt = LocalDateTime.now();
     }
 
-    public Developer(Long id, String name, String email) {
+    public Developer(Long id, String name, String email, String phoneNumber) {
         this.id = id;
         this.name = name;
+        this.phoneNumber = phoneNumber;
         this.email = email;
         this.skills = new ArrayList<>();
         createdAt = LocalDateTime.now();
@@ -46,9 +48,9 @@ public class Developer {
         this.name = name;
     }
 
-//    public String getEmail() {
-//        return email;
-//    }
+   public String getEmail() {
+       return email;
+   }
 
     public void setEmail(String email) {
         this.email = email;
@@ -122,5 +124,14 @@ public class Developer {
 
     public void setCity(String city) {
         this.city = city;
+    }
+
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
     }
 }
