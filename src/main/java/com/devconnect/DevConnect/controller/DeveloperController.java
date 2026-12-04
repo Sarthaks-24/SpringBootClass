@@ -3,6 +3,7 @@ package com.devconnect.DevConnect.controller;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.service.DeveloperService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,8 +28,14 @@ public class DeveloperController {
 
 
     @GetMapping
-    public List<Developer> getDevelopers() {
-        return developerService.getAllDevelopers();
+    public ResponseEntity<List<Developer>> getDevelopers() {
+        List<Developer> developers =  developerService.getAllDevelopers();
+
+        if(developers==null || developers.size()==0){
+            return ResponseEntity.noContent().build();
+
+        }
+        return ResponseEntity.ok(developers);
     }
 
     // Path Variable
@@ -51,7 +58,13 @@ public class DeveloperController {
             @RequestParam(defaultValue = "0") int cpunt
     ) {
 
-        return ResponseEntity.ok(developerService.getDevelopersBySkill(skill));
+       List<Developer> developers =  developerService.getDevelopersBySkill(skill);
+
+        if(developers==null || developers.size()==0){
+            return ResponseEntity.noContent().build();
+
+        }
+        return ResponseEntity.ok(developers);
 
     }
 

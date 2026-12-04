@@ -2,10 +2,13 @@ package com.devconnect.DevConnect.repository;
 
 import com.devconnect.DevConnect.model.Developer;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * DeveloperRepository provides all database operations for Developer entities.
@@ -42,7 +45,7 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
      * @param email
      * @return
      */
-    Developer findByEmail(String email);
+    Optional<Developer> findByEmail(String email);
 
     /*
     SELECT * FROM developers WHERE email LIKE %domainName%
@@ -54,5 +57,18 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
      * @param phoneNumber
      * @return
      */
-    Developer findByPhoneNumber(String phoneNumber);
+    Optional<Developer> findByPhoneNumber(String phoneNumber);
+
+    
+    /**
+     * Derived Query : SELECT * FROM developers WHERE phone_number = ?
+     * @param phoneNumber
+     * @param email
+     * @return
+     */
+    Optional<Developer> findByEmailOrPhoneNumber(String phoneNumber ,String email);
+
+
+    @Query("Select Distinct d from developer d json d.skill s" + "where lower(s) = lower(:skillName)")
+    List<Developer> findDevelopersBySkills(@Param("skillName") String skill);
 }

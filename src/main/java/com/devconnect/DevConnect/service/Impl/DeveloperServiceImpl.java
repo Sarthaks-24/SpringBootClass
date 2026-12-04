@@ -3,6 +3,10 @@ package com.devconnect.DevConnect.service.Impl;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
+
+import jakarta.persistence.EntityNotFoundException;
+
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -29,29 +33,42 @@ public class DeveloperServiceImpl implements DeveloperService {
     @Override
     public List<Developer> getAllDevelopers() {
 
-        return new ArrayList<>(developerStore.values());
+        List<Developer> developers =  developerRepository.findAll();
+        return developers;
+
 
     }
 
     @Override
     public Developer getDeveloperByID(Long developerId) {
-        if(!developerStore.containsKey(developerId)) {
+        // if(!developerStore.containsKey(developerId)) {
+        //     return null;
+        // }
+
+        // return developerStore.get(developerId);
+
+        try{
+            Developer developer = developerRepository.getReferenceById(developerId);
+
+            return developer;
+        }catch(EntityNotFoundException e){
+            e.printStackTrace();
             return null;
         }
-
-        return developerStore.get(developerId);
-
     }
 
     @Override
     public List<Developer> getDevelopersBySkill(String skill) {
-        List<Developer> developersWithSkill = new ArrayList<>();
+        // List<Developer> developersWithSkill = new ArrayList<>();
 
-        for(Developer developer : developerStore.values()) {
-            if (developer.getSkills().contains(skill)) {
-                developersWithSkill.add(developer);
-            }
-        }
+        // for(Developer developer : developerStore.values()) {
+        //     if (developer.getSkills().contains(skill)) {
+        //         developersWithSkill.add(developer);
+        //     }
+        // }
+
+        // return developersWithSkill;
+        List<Developer> developersWithSkill = developerRepository.findDevelopersBySkills(skill);
 
         return developersWithSkill;
     }
@@ -59,24 +76,27 @@ public class DeveloperServiceImpl implements DeveloperService {
     @Override
     public Developer addDeveloper(Developer newDeveloper) {
         //Duplicate Check
-        for(Developer existingDeveloper : developerStore.values()) {
-            if (existingDeveloper.getEmail().equals(newDeveloper.getEmail()) ||
-                    existingDeveloper.getPhoneNumber().equals(newDeveloper.getPhoneNumber())) {
-                return null;
-            }
+        // for(Developer existingDeveloper : developerStore.values()) {
+        //     if (existingDeveloper.getEmail().equals(newDeveloper.getEmail()) ||
+        //             existingDeveloper.getPhoneNumber().equals(newDeveloper.getPhoneNumber())) {
+        //         return null;
+        //     }
+        // }
+        // Developer dev = developerRepository.findByEmail(newDeveloper.getEmail());
+        // dev = developerRepository.findByPhoneNumber(newDeveloper.getPhoneNumber());
+        if(developerRepository.findByEmail(newDeveloper.getEmail()).isPresent()|| developerRepository.findByPhoneNumber(newDeveloper.getPhoneNumber()).isPresent()){
+            return null;
         }
 
-        newDeveloper.setDeveloperId(idCounter.getAndIncrement());
-        if(newDeveloper.getDeveloperId() > 3) {
-            newDeveloper.addSkill("React");
-            newDeveloper.addSkill("Java");
-        }
+
+        newDeveloper.addSkill("React");
+        newDeveloper.addSkill("Java");      
         newDeveloper.addSkill("JavaScript");
         newDeveloper.addSkill("Python");
         newDeveloper.addSkill("Numpy");
 
-        developerStore.put(newDeveloper.getDeveloperId(), newDeveloper);
-        return newDeveloper;
+        Developer savedDeveloper = developerRepository.save(newDeveloper);
+        return savedDeveloper;
     }
 
     @Override
