@@ -89,6 +89,24 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     @Override
     public Developer updateDeveloper(Long developerId, Map<String, Object> updatedValues) {
-        return null;
+        Developer developer = developerStore.get(developerId);
+
+        if(developer == null) {
+            return null;
+        }
+
+        updatedValues.forEach((field, value) -> {
+            switch (field) {
+                case "name" -> developer.setName((String) value);
+                case "bio" -> developer.setBio((String) value);
+                case "city" -> developer.setCity((String) value);
+                case "linkedInURL" -> developer.setLinkedInURL((String) value);
+                case "githubInURL" -> developer.setGithubInURL((String) value);
+                case "yearsOfExperience" -> developer.setYearsOfExperience(((Number) value).doubleValue());
+                default -> { }
+            }
+        });
+
+        return developer;
     }
 }
