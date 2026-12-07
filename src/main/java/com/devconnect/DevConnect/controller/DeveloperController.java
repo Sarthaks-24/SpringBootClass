@@ -3,15 +3,11 @@ package com.devconnect.DevConnect.controller;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.service.DeveloperService;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @RestController
 @RequestMapping("/api/v1/developers")
@@ -28,14 +24,14 @@ public class DeveloperController {
 
 
     @GetMapping
-    public ResponseEntity<List<Developer>> getDevelopers() {
-        List<Developer> developers =  developerService.getAllDevelopers();
+    public ResponseEntity<List<Developer>> getAllDevelopers() {
+        List<Developer> allDevelopers = developerService.getAllDevelopers();
 
-        if(developers==null || developers.size()==0){
+        if(allDevelopers == null || allDevelopers.isEmpty()) {
             return ResponseEntity.noContent().build();
-
         }
-        return ResponseEntity.ok(developers);
+
+        return ResponseEntity.ok(allDevelopers);
     }
 
     // Path Variable
@@ -58,14 +54,13 @@ public class DeveloperController {
             @RequestParam(defaultValue = "0") int cpunt
     ) {
 
-       List<Developer> developers =  developerService.getDevelopersBySkill(skill);
+        List<Developer> developerWithSkills = developerService.getDevelopersBySkill(skill);
 
-        if(developers==null || developers.size()==0){
+        if(developerWithSkills == null || developerWithSkills.isEmpty()) {
             return ResponseEntity.noContent().build();
-
         }
-        return ResponseEntity.ok(developers);
 
+        return ResponseEntity.ok(developerWithSkills);
     }
 
     @PostMapping
@@ -104,15 +99,9 @@ public class DeveloperController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Developer> updateDeveloper(@PathVariable("id") Long developerId,
-                                                     @RequestBody Map<String, Object> updatedValues) {
-        Developer developer = developerService.updateDeveloper(developerId, updatedValues);
-
-        if(developer == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-
-        return ResponseEntity.ok(developer);
+    public ResponseEntity<Developer> updateDeveloper(@PathVariable Long developerId,
+                                                     Map<String, Object> updatedValues) {
+        return ResponseEntity.ok(developerService.updateDeveloper(developerId, updatedValues));
     }
 
 

@@ -59,16 +59,32 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
      */
     Optional<Developer> findByPhoneNumber(String phoneNumber);
 
-    
     /**
-     * Derived Query : SELECT * FROM developers WHERE phone_number = ?
+     * Custom JPQL query for skill-based search.
+     * JPQL (Java Persistence Query Language) uses entity class names and field names,
+     * not table/column names.
+     *
+     * This query:
+     *   - Selects distinct Developer objects
+     *   - Joins on the skills collection
+     *   - Filters where skill name matches (case insensitive)
+     */
+    @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s" +
+            " WHERE LOWER(s) = LOWER(:skillName)")
+    List<Developer> findDevelopersBySkill(@Param("skillName") String skill);
+
+    /**
+     * Derived Query : SELECT * FROM developers WHERE email = ? OR phone_number = ?
      * @param phoneNumber
      * @param email
      * @return
      */
-    Optional<Developer> findByEmailOrPhoneNumber(String phoneNumber ,String email);
 
 
-    @Query("Select Distinct d from developer d json d.skill s" + "where lower(s) = lower(:skillName)")
-    List<Developer> findDevelopersBySkills(@Param("skillName") String skill);
+    Optional<Developer> findByEmailOrPhoneNumber(String email, String phoneNumber);
+
+    @Query(value = "SELECT COUNT FROM developers WHERE " +
+            "email = :email OR phone_number = :phoneNumber", nativeQuery = true)
+    public boolean existsByEmailOrPhoneNumber(@Param("email") String email, @Param("phoneNumber") String phoneNumber);
+
 }
