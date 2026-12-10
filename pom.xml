@@ -55,6 +55,13 @@
 			<!-- scope=runtime: needed at runtime, not at compile time -->
 		</dependency>
 
+		<!-- H2: in-memory database used only by the tests, so tests never touch PostgreSQL -->
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>test</scope>
+		</dependency>
+
 	</dependencies>
 
 	<build>
